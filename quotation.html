@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نظام غراس - عرض سعر</title>
+
+<link rel="stylesheet" href="css/quotation.css">
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+/* تنسيقات لمربع الملاحظات */
+#inNotes {
+    width: 100%;
+    min-height: 60px;
+    margin-top: 10px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.quote-notes {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px dashed #999;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+    page-break-inside: avoid; /* يمنع انقسام الملاحظات بين الصفحات */
+}
+
+.quote-notes p {
+    margin: 5px 0 0 0;
+}
+</style>
+
+</head>
+<body>
+
+<div class="layout">
+
+<!-- Sidebar (كما هو) -->
+<aside class="sidebar">
+    <a href="index.html" class="logo-link">
+        <img src="assets/logo.jpeg" alt="غراس العربية">
+    </a>
+
+    <span class="menu-title">الرئيسية</span>
+    <a href="dashboard.html">لوحة التحكم</a>
+
+    <span class="menu-title">الحركة اليومية</span>
+    <a href="invoice.html">الفواتير</a>
+    <a href="sales.html">المبيعات</a>
+    <a href="purchases.html">المشتريات</a>
+    <a href="returns.html">المرتجعات</a>
+    <a href="quotation.html" class="active">عرض سعر</a>
+
+    <span class="menu-title">الأطراف</span>
+    <a href="customers.html">العملاء</a>
+    <a href="suppliers.html">الموردين</a>
+
+    <span class="menu-title">الإعدادات</span>
+    <a href="items.html">الأصناف</a>
+    <a href="units.html">الوحدات</a>
+
+    <span class="menu-title">التقارير</span>
+    <a href="reports.html">كشف الحساب</a>
+</aside>
+
+<!-- المحتوى -->
+<div style="flex:1">
+
+<!-- أدوات التحرير -->
+<div class="controls no-print">
+<h3>تحرير عرض السعر</h3>
+<div class="grid">
+    <input id="inCustName" placeholder="اسم العميل" oninput="updateQuote()">
+    <input id="inCustAddress" placeholder="عنوان العميل" oninput="updateQuote()">
+    <input id="inCustPhone" placeholder="هاتف العميل" oninput="updateQuote()">
+
+    <input id="inQuoteNum" type="number" value="1" placeholder="رقم العرض" oninput="updateQuote()">
+    <input id="inItem" placeholder="اسم الصنف">
+
+    <select id="inUnit">
+        <option>متر</option>
+        <option>كرتون</option>
+        <option>قطعة</option>
+        <option>صندوق</option>
+        <option>طبلية</option>
+    </select>
+
+    <input id="inQty" type="number" placeholder="الكمية">
+    <input id="inPrice" type="number" placeholder="السعر">
+</div>
+
+<!-- زر إضافة صنف جديد -->
+<button type="button" onclick="addItem()">➕ إضافة صنف</button>
+
+<!-- مربع الملاحظات -->
+<textarea id="inNotes" placeholder="أدخل الملاحظات هنا" oninput="updateQuote()"></textarea>
+
+<!-- زر تنزيل PDF -->
+<button type="button" class="btn-print" onclick="exportPDF()">📄 تنزيل PDF</button>
+</div>
+
+<!-- عرض السعر -->
+<div class="quote-paper">
+
+<!-- اللوقو بالخلفية -->
+<img src="assets/logo.jpeg" class="watermark" alt="Logo" crossorigin="anonymous">
+
+<div class="content-wrapper">
+
+<div class="header">
+    <div>
+        <h1>مؤسسة غراس العربية للمقاولات</h1>
+        <p>لتجارة مواد البناء المحدودة</p>
+        <p>الرقم الضريبي 300816958300003: </p>
+    </div>
+    <div style="text-align:left">
+        <h2 class="quote-title">عرض سعر</h2>
+        <p>: رقم العرض<span id="qNumber">1</span></p>
+        <p>التاريخ:<span id="qDate"></span></p>
+    </div>
+</div>
+
+<div class="info-grid">
+    <div class="info-box">
+        <strong>من:</strong>
+        <p>مؤسسة غراس العربية للمقاولات</p>
+        <p>المدينة المنورة - حي وادي مذينب</p>
+        <p>هاتف 0564012587</p>
+    </div>
+    <div class="info-box">
+        <strong>:إلى</strong>
+        <p>:الاسم<span id="outCustName">—</span></p>
+        <p>:العنوان<span id="outCustAddress">—</span></p>
+        <p>:الهاتف<span id="outCustPhone">—</span></p>
+    </div>
+</div>
+
+<table class="quote-table">
+<thead>
+<tr>
+    <th>الوصف</th>
+    <th>الوحدة</th>
+    <th>الكمية</th>
+    <th>السعر</th>
+    <th>الإجمالي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td id="outItem">—</td>
+    <td id="outUnit">—</td>
+    <td id="outQty">0</td>
+    <td id="outPrice">0.00</td>
+    <td id="outSub">0.00</td>
+</tr>
+</tbody>
+</table>
+
+<div class="summary-section">
+<div>
+    <strong>الحساب البنكي</strong>
+    <p>مصرف الراجحي :</p>
+    <p>رقم الحساب 617000010006086112349</p>
+    <p>الايبان SA4180000617608016112349</p>
+</div>
+
+<div class="totals-box">
+    <p>:الإجمالي قبل الضريبة<span id="resSub">0.00</span></p>
+    <p>:ضريبة القيمة المضافة (15%)<span id="resTax">0.00</span></p>
+    <p><strong>المجموع الصافي:<span id="resTotal">0.00</span></strong></p>
+</div>
+</div>
+
+<div class="footer-note">
+<p>• هذا العرض ساري لمدة عشر أيام من تاريخه</p>
+
+<!-- ملاحظات العرض -->
+<div class="quote-notes">
+    <strong>ملاحظات:</strong>
+    <p id="outNotes">—</p>
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+// التاريخ
+qDate.innerText = new Date().toLocaleDateString('ar-SA');
+
+// مصفوفة لتخزين الأصناف
+let items = [];
+
+// إضافة صنف جديد
+function addItem() {
+    const itemName = inItem.value.trim();
+    const unit = inUnit.value;
+    const qty = +inQty.value || 0;
+    const price = +inPrice.value || 0;
+
+    if (!itemName || qty <= 0 || price <= 0) {
+        alert("يرجى إدخال بيانات الصنف بشكل صحيح");
+        return;
+    }
+
+    items.push({ itemName, unit, qty, price });
+
+    // مسح الحقول بعد الإضافة
+    inItem.value = "";
+    inQty.value = "";
+    inPrice.value = "";
+
+    updateQuote();
+}
+
+// تحديث عرض السعر
+function updateQuote() {
+    // بيانات العميل
+    outCustName.innerText = inCustName.value || "—";
+    outCustAddress.innerText = inCustAddress.value || "—";
+    outCustPhone.innerText = inCustPhone.value || "—";
+    qNumber.innerText = inQuoteNum.value || 1;
+
+    const tbody = document.querySelector(".quote-table tbody");
+    tbody.innerHTML = "";
+
+    let totalSub = 0;
+
+    if (items.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td id="outItem">—</td>
+            <td id="outUnit">—</td>
+            <td id="outQty">0</td>
+            <td id="outPrice">0.00</td>
+            <td id="outSub">0.00</td>
+        `;
+        tbody.appendChild(tr);
+    } else {
+        items.forEach(i => {
+            const sub = i.qty * i.price;
+            totalSub += sub;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${i.itemName}</td>
+                <td>${i.unit}</td>
+                <td>${i.qty}</td>
+                <td>${i.price.toFixed(2)}</td>
+                <td>${sub.toFixed(2)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    const tax = totalSub * 0.15;
+
+    resSub.innerText = totalSub.toFixed(2);
+    resTax.innerText = tax.toFixed(2);
+    resTotal.innerText = (totalSub + tax).toFixed(2);
+
+    // تحديث الملاحظات
+    outNotes.innerText = inNotes.value || "—";
+}
+
+// تنزيل PDF
+function exportPDF() {
+    html2pdf().set({
+        filename: 'عرض_سعر_' + qNumber.innerText + '.pdf',
+        margin: 5,
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { format: 'a4', orientation: 'portrait' }
+    }).from(document.querySelector('.quote-paper')).save();
+}
+</script>
+
+</body>
+</html>

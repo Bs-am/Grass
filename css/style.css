@@ -1,0 +1,242 @@
+/* ========================
+   Root & Colors
+======================== */
+:root {
+    --brown-dark: #3b2f2f;
+    --brown: #6b4f3f;
+    --gold: #d4af37;
+    --gold-soft: #f3e7b3;
+    --bg: #f7f5f2;
+    --card: #ffffff;
+    --border: #e0d7c6;
+    --text: #2b2b2b;
+}
+
+/* ========================
+   Global Styles
+======================== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ========================
+   Layout
+======================== */
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ========================
+   Sidebar
+======================== */
+.sidebar {
+    width: 240px;
+    background: linear-gradient(180deg, var(--brown-dark), var(--brown));
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar img {
+    width: 100%;
+    margin-bottom: 25px;
+    border-radius: 8px;
+}
+
+.sidebar a {
+    display: block;
+    color: #f5e9c8;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 15px;
+    transition: all 0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: var(--gold);
+    color: var(--brown-dark);
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.menu-title {
+    display: block;
+    margin: 15px 0 5px;
+    font-size: 13px;
+    color: #f3e7b3;
+    opacity: 0.9;
+}
+
+/* ========================
+   Main Area
+======================== */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    background: var(--card);
+    padding: 15px 25px;
+    border-bottom: 2px solid var(--gold);
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* ========================
+   Content Area
+======================== */
+.content {
+    padding: 25px;
+}
+
+/* ========================
+   Cards
+======================== */
+.card {
+    background: var(--card);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+/* ========================
+   Stats
+======================== */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+    gap: 15px;
+}
+
+.stat {
+    background: linear-gradient(135deg, var(--gold), #b8962e);
+    color: var(--brown-dark);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+}
+
+/* ========================
+   Forms
+======================== */
+label {
+    display: block;
+    margin: 10px 0 5px;
+    font-weight: bold;
+}
+
+input, select {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+button {
+    background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+    border: none;
+    color: var(--brown-dark);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+}
+
+button:hover {
+    background: linear-gradient(135deg, #d4af37, #b8962e);
+    box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+}
+
+/* ========================
+   Tables
+======================== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: var(--gold-soft);
+    color: var(--brown-dark);
+    font-weight: bold;
+}
+
+th, td {
+    border: 1px solid var(--border);
+    padding: 10px;
+    text-align: center;
+}
+
+table tr:hover {
+    background: var(--gold-soft);
+}
+
+/* ========================
+   Print Styles
+======================== */
+@media print {
+    .sidebar, .topbar, button {
+        display: none;
+    }
+}
+
+/* ========================
+   Responsive
+======================== */
+@media (max-width: 768px) {
+    .layout {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .sidebar a {
+        flex: 1;
+        margin-right: 5px;
+        margin-bottom: 0;
+        text-align: center;
+    }
+
+    .main {
+        width: 100%;
+    }
+}

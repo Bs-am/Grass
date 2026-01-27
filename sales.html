@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>المبيعات | غراس العربية</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <a href="index.html" class="logo-link">
+            <img src="assets/logo.jpeg" alt="غراس العربية">
+        </a>
+
+        <span class="menu-title">الرئيسية</span>
+        <a href="dashboard.html">لوحة التحكم</a>
+
+        <span class="menu-title">الحركة اليومية</span>
+        <a href="invoice.html">الفواتير</a>
+        <a href="sales.html" class="active">المبيعات</a>
+        <a href="purchases.html">المشتريات</a>
+        <a href="returns.html">المرتجعات</a>
+        <a href="quotation.html">عرض سعر</a>
+
+        <span class="menu-title">الأطراف</span>
+        <a href="customers.html">العملاء</a>
+        <a href="suppliers.html">الموردين</a>
+
+        <span class="menu-title">الإعدادات</span>
+        <a href="items.html">الأصناف</a>
+        <a href="units.html">الوحدات</a>
+
+        <span class="menu-title">التقارير</span>
+        <a href="reports.html">كشف الحساب</a>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+
+        <div class="topbar">
+            فاتورة بيع
+        </div>
+
+        <div class="content">
+
+            <!-- إضافة صنف للفاتورة -->
+            <div class="card">
+                <h3>تفاصيل الفاتورة</h3>
+
+                <label>العميل</label>
+                <select id="customerSelect"></select>
+
+                <label>الخصم</label>
+                <input id="discount" type="number" value="0">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الصنف</th>
+                            <th>الوحدة</th>
+                            <th>الكمية</th>
+                            <th>السعر</th>
+                            <th>الإجمالي</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody"></tbody>
+                </table>
+
+                <button onclick="addRow()">➕ إضافة صنف</button>
+            </div>
+
+            <!-- ملخص الفاتورة -->
+            <div class="card">
+                <p>الإجمالي: <span id="subTotal">0</span></p>
+                <p>الضريبة (15٪): <span id="vat">0</span></p>
+                <p><strong>الصافي: <span id="total">0</span></strong></p>
+
+                <button onclick="saveSale()">💾 حفظ الفاتورة</button>
+                <button onclick="print()">🖨️ طباعة</button>
+            </div>
+
+            <!-- QR Code -->
+            <div class="card" id="qrCard">
+                <h3>QR الفاتورة</h3>
+                <div id="qr"></div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/sales.js"></script>
+</body>
+</html>

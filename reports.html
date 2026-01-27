@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>كشف الحساب | غراس العربية</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <a href="index.html" class="logo-link">
+            <img src="assets/logo.jpeg" alt="غراس العربية">
+        </a>
+
+        <span class="menu-title">الرئيسية</span>
+        <a href="dashboard.html">لوحة التحكم</a>
+
+        <span class="menu-title">الحركة اليومية</span>
+        <a href="invoice.html">الفواتير</a>
+        <a href="sales.html">المبيعات</a>
+        <a href="purchases.html">المشتريات</a>
+        <a href="returns.html">المرتجعات</a>
+        <a href="quotation.html">عرض سعر</a>
+
+        <span class="menu-title">الأطراف</span>
+        <a href="customers.html">العملاء</a>
+        <a href="suppliers.html">الموردين</a>
+
+        <span class="menu-title">الإعدادات</span>
+        <a href="items.html">الأصناف</a>
+        <a href="units.html">الوحدات</a>
+
+        <span class="menu-title">التقارير</span>
+        <a href="reports.html" class="active">كشف الحساب</a>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+
+        <div class="topbar">
+            كشف الحساب
+        </div>
+
+        <div class="content">
+
+            <!-- اختيار الكشف -->
+            <div class="card">
+                <h3>إعدادات الكشف</h3>
+
+                <label>نوع الكشف</label>
+                <select id="type" onchange="loadNames()">
+                    <option value="customer">عميل</option>
+                    <option value="supplier">مورد</option>
+                </select>
+
+                <label>الاسم</label>
+                <select id="nameSelect"></select>
+
+                <div class="buttons">
+                    <button onclick="generateReport()">عرض الكشف</button>
+                    <button onclick="print()">🖨️ طباعة</button>
+                </div>
+            </div>
+
+            <!-- جدول الكشف -->
+            <div class="card">
+                <h3>تفاصيل الكشف</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>البيان</th>
+                            <th>مدين</th>
+                            <th>دائن</th>
+                            <th>الرصيد</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTable"></tbody>
+                </table>
+
+                <h3>الرصيد النهائي: <span id="finalBalance">0</span></h3>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/reports.js"></script>
+
+</body>
+</html>

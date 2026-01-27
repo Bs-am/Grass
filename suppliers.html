@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الموردين | غراس العربية</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <a href="index.html" class="logo-link">
+            <img src="assets/logo.jpeg" alt="غراس العربية">
+        </a>
+
+        <span class="menu-title">الرئيسية</span>
+        <a href="dashboard.html">لوحة التحكم</a>
+
+        <span class="menu-title">الحركة اليومية</span>
+        <a href="invoice.html">الفواتير</a>
+        <a href="sales.html">المبيعات</a>
+        <a href="purchases.html">المشتريات</a>
+        <a href="returns.html">المرتجعات</a>
+        <a href="quotation.html">عرض سعر</a>
+
+        <span class="menu-title">الأطراف</span>
+        <a href="customers.html">العملاء</a>
+        <a href="suppliers.html" class="active">الموردين</a>
+
+        <span class="menu-title">الإعدادات</span>
+        <a href="items.html">الأصناف</a>
+        <a href="units.html">الوحدات</a>
+
+        <span class="menu-title">التقارير</span>
+        <a href="reports.html">كشف الحساب</a>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+
+        <div class="topbar">
+            إدارة الموردين
+        </div>
+
+        <div class="content">
+
+            <!-- إضافة مورد -->
+            <div class="card">
+                <h3>إضافة مورد جديد</h3>
+                <input id="supName" placeholder="اسم المورد">
+                <input id="supPhone" placeholder="رقم الهاتف">
+                <select id="supType">
+                    <option value="مواد">مواد</option>
+                    <option value="مطور عقاري">مطور عقاري</option>
+                    <option value="آخر">آخر</option>
+                </select>
+                <button onclick="addSupplier()">إضافة مورد</button>
+            </div>
+
+            <!-- جدول الموردين -->
+            <div class="card">
+                <h3>قائمة الموردين</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>النوع</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliersTable"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/suppliers.js"></script>
+</body>
+</html>

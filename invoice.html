@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام غراس العربية للمقاولات</title>
+    <link rel="stylesheet" href="css/invoice.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="index.html" class="logo-link">
+                <img src="assets/logo.jpeg" alt="غراس العربية">
+            </a>
+
+            <span class="menu-title">الرئيسية</span>
+            <a href="dashboard.html">لوحة التحكم</a>
+
+            <span class="menu-title">الحركة اليومية</span>
+            <a href="invoice.html" class="active">الفواتير</a>
+            <a href="sales.html">المبيعات</a>
+            <a href="purchases.html">المشتريات</a>
+            <a href="returns.html">المرتجعات</a>
+            <a href="quotation.html">عرض سعر</a>
+
+            <span class="menu-title">الأطراف</span>
+            <a href="customers.html">العملاء</a>
+            <a href="suppliers.html">الموردين</a>
+
+            <span class="menu-title">الإعدادات</span>
+            <a href="items.html">الأصناف</a>
+            <a href="units.html">الوحدات</a>
+
+            <span class="menu-title">التقارير</span>
+            <a href="reports.html">كشف الحساب</a>
+        </aside>
+    </div>
+
+    <main class="main-content">
+        <section id="invoice-section" class="tab-content active">
+            <div class="card no-print">
+                <h3>محرك الفواتير الذكي</h3>
+                <div class="grid">
+                    <input type="text" id="custNameInput" placeholder="الاسم" oninput="validateName(this); updateLive()">
+                    <input type="text" id="custVatInput" placeholder="رقم التسجيل الضريبي (15 رقم)" maxlength="15" oninput="validateNumber(this); updateLive()">
+                </div>
+                <div class="grid">
+                    <input type="text" id="itemInput" placeholder="اسم الصنف (مثلاً: بورسلان)" oninput="updateLive()">
+                        <select id="unitInput" onchange="updateLive()">
+                            <option value="متر">متر</option>
+                            <option value="كرتون">كرتون</option>
+                            <option value="حبة">حبة</option>
+                        </select>
+                    <input type="number" id="priceInput" placeholder="السعر قبل الضريبة" oninput="updateLive()">
+                    <input type="number" id="qtyInput" placeholder="الكمية" oninput="updateLive()">
+                    <input type="number" id="discInput" placeholder="الخصم" oninput="updateLive()" value="0">
+                </div>
+                <button class="btn-print" onclick="window.print()">🖨️ طباعة الفاتورة النهائية</button>
+                <button class="btn-save" onclick="saveInvoiceToHistory()">💾 حفظ في السجلات</button>
+            </div>
+
+            <div class="invoice-paper">
+                <div class="inv-header">
+                    <div class="seller-details">
+                        <h1>مؤسسة غراس العربية للمقاولات</h1>
+                        <p>الرقم الضريبي (VAT): 300816958300003</p>
+                        <p>الهاتف: 0555321132</p>
+                    </div>
+                    <div id="qrcode"></div>
+                </div>
+
+                <div class="address-grid">
+                    <div class="address-box">
+                        <strong style="color:var(--primary)">Buyer (العميل)</strong>
+                        <p id="outCustName">الأسم: ....................</p>
+                        <p id="outCustVat">الرقم الضريبي: ....................</p>
+                        <p>المدينة: المدينة المنورة | الحي: حي وادي مذينب</p>
+                        <p>الشارع: ابو حميضة | المبنى: 3018 | الرمز: 42364</p>
+                    </div>
+                    <div class="address-box">
+                        <strong style="color:var(--primary)">Seller (المورد)</strong>
+                        <p>Name: مؤسسة غراس العربية للمقاولات</p>
+                        <p>VAT Number: 300284601200003</p>
+                        <p>Building No: 7733 | Street: طريق الملك عبد الله</p>
+                        <p>District: Wadi Mudhaynib | City: AL Madinah AL Munawwarah</p>
+                        <p>Postal Code: 42363 | Additional No: 2338</p>
+                        <p>Tel: 0148493131 | ID: DMPB7733</p>
+                    </div>
+                </div>
+
+                <table class="inv-table">
+                    <thead>
+                        <tr>
+                            <th>الصنف</th>
+                            <th>الوحدة</th>
+                            <th>الكمية</th>
+                            <th>السعر الوحدة</th>
+                            <th>الخصم</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="outItem">---</td>
+                            <td id="outUnit">متر</td>
+                            <td id="outQty">0</td>
+                            <td id="outPrice">0.00</td>
+                            <td id="outDisc">0.00</td>
+                            <td id="outSub">0.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="inv-footer">
+                    <div class="totals-box">
+                        <p>الإجمالي قبل الضريبة: <span id="resTaxable">0.00</span></p>
+                        <p>الضريبة (15%): <span id="resVat">0.00</span></p>
+                        <h2 class="grand-total">المجموع المستحق: <span id="resTotal">0.00</span></h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clients-section" class="tab-content">
+            <div class="card">
+                <h3>👥 قائمة العملاء والمطورين العقاريين</h3>
+
+                <div class="grid">
+                    <input type="text" id="clientName" placeholder="اسم العميل / المطور">
+                    <input type="text" id="clientPhone" placeholder="رقم الهاتف">
+                    <input type="text" id="clientVat" placeholder="الرقم الضريبي (اختياري)">
+                    <button class="btn-save" onclick="addClient()">➕ إضافة</button>
+                </div>
+
+                <input type="text" id="clientSearch" placeholder="🔍 بحث..." oninput="renderClients()">
+
+                <table class="inv-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>الرقم الضريبي</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientsTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="reports-section" class="tab-content">
+            <div class="card">
+                <h3>📊 سجل الفواتير والمبيعات</h3>
+                <div id="historyTable"></div>
+            </div>
+        </section>
+    </main>
+    <script src="js/invoice.js"></script>
+</body>
+</html>

@@ -6,40 +6,15 @@
 
 <link rel="stylesheet" href="css/quotation.css">
 <link rel="stylesheet" href="css/style.css">
-
-<style>
-/* تنسيقات لمربع الملاحظات */
-#inNotes {
-    width: 100%;
-    min-height: 60px;
-    margin-top: 10px;
-    padding: 8px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    resize: vertical;
-}
-
-.quote-notes {
-    margin-top: 20px;
-    padding: 10px;
-    border: 1px dashed #999;
-    border-radius: 4px;
-    background-color: #f9f9f9;
-    page-break-inside: avoid; /* يمنع انقسام الملاحظات بين الصفحات */
-}
-
-.quote-notes p {
-    margin: 5px 0 0 0;
-}
-</style>
+<link rel="stylesheet" href="css/quotation-images.css">
 
 </head>
+
 <body>
 
 <div class="layout">
 
-<!-- Sidebar (كما هو) -->
+<!-- Sidebar -->
 <aside class="sidebar">
     <a href="index.html" class="logo-link">
         <img src="assets/logo.jpeg" alt="غراس العربية">
@@ -67,12 +42,12 @@
     <a href="reports.html">كشف الحساب</a>
 </aside>
 
-<!-- المحتوى -->
 <div style="flex:1">
 
 <!-- أدوات التحرير -->
-<div class="controls no-print">
+<div class="controls">
 <h3>تحرير عرض السعر</h3>
+
 <div class="grid">
     <input id="inCustName" placeholder="اسم العميل" oninput="updateQuote()">
     <input id="inCustAddress" placeholder="عنوان العميل" oninput="updateQuote()">
@@ -93,20 +68,22 @@
     <input id="inPrice" type="number" placeholder="السعر">
 </div>
 
-<!-- زر إضافة صنف جديد -->
 <button type="button" onclick="addItem()">➕ إضافة صنف</button>
 
-<!-- مربع الملاحظات -->
 <textarea id="inNotes" placeholder="أدخل الملاحظات هنا" oninput="updateQuote()"></textarea>
 
-<!-- زر تنزيل PDF -->
+<!-- رفع الصور -->
+<div class="image-uploader">
+    <h4>صور العرض</h4>
+    <input type="file" id="inImages" accept="image/*" multiple onchange="addImages()">
+</div>
+
 <button type="button" class="btn-print" onclick="exportPDF()">📄 تنزيل PDF</button>
 </div>
 
 <!-- عرض السعر -->
 <div class="quote-paper">
 
-<!-- اللوقو بالخلفية -->
 <img src="assets/logo.jpeg" class="watermark" alt="Logo" crossorigin="anonymous">
 
 <div class="content-wrapper">
@@ -115,27 +92,27 @@
     <div>
         <h1>مؤسسة غراس العربية للمقاولات</h1>
         <p>لتجارة مواد البناء المحدودة</p>
-        <p>الرقم الضريبي 300816958300003: </p>
+        <p>الرقم الضريبي 300816958300003</p>
     </div>
     <div style="text-align:left">
         <h2 class="quote-title">عرض سعر</h2>
-        <p>: رقم العرض<span id="qNumber">1</span></p>
-        <p>التاريخ:<span id="qDate"></span></p>
+        <p>: رقم العرض <span id="qNumber">1</span></p>
+        <p>التاريخ: <span id="qDate"></span></p>
     </div>
 </div>
 
 <div class="info-grid">
     <div class="info-box">
-        <strong>من:</strong>
+        <strong>:من</strong>
         <p>مؤسسة غراس العربية للمقاولات</p>
         <p>المدينة المنورة - حي وادي مذينب</p>
         <p>هاتف 0564012587</p>
     </div>
     <div class="info-box">
         <strong>:إلى</strong>
-        <p>:الاسم<span id="outCustName">—</span></p>
-        <p>:العنوان<span id="outCustAddress">—</span></p>
-        <p>:الهاتف<span id="outCustPhone">—</span></p>
+        <p>:الاسم <span id="outCustName">—</span></p>
+        <p>:العنوان <span id="outCustAddress">—</span></p>
+        <p>:الهاتف <span id="outCustPhone">—</span></p>
     </div>
 </div>
 
@@ -151,11 +128,11 @@
 </thead>
 <tbody>
 <tr>
-    <td id="outItem">—</td>
-    <td id="outUnit">—</td>
-    <td id="outQty">0</td>
-    <td id="outPrice">0.00</td>
-    <td id="outSub">0.00</td>
+    <td>—</td>
+    <td>—</td>
+    <td>0</td>
+    <td>0.00</td>
+    <td>0.00</td>
 </tr>
 </tbody>
 </table>
@@ -169,21 +146,25 @@
 </div>
 
 <div class="totals-box">
-    <p>:الإجمالي قبل الضريبة<span id="resSub">0.00</span></p>
-    <p>:ضريبة القيمة المضافة (15%)<span id="resTax">0.00</span></p>
-    <p><strong>المجموع الصافي:<span id="resTotal">0.00</span></strong></p>
+    <p>:الإجمالي قبل الضريبة <span id="resSub">0.00</span></p>
+    <p>:ضريبة القيمة المضافة (15%) <span id="resTax">0.00</span></p>
+    <p><strong>المجموع الصافي: <span id="resTotal">0.00</span></strong></p>
 </div>
+</div>
+
+<!-- صور مرفقة -->
+<div class="quote-images">
+    <strong>صور مرفقة:</strong>
+    <div id="outImages" class="images-grid"></div>
 </div>
 
 <div class="footer-note">
 <p>• هذا العرض ساري لمدة عشر أيام من تاريخه</p>
 
-<!-- ملاحظات العرض -->
 <div class="quote-notes">
     <strong>ملاحظات:</strong>
     <p id="outNotes">—</p>
 </div>
-
 </div>
 
 </div>
@@ -195,13 +176,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <script>
-// التاريخ
 qDate.innerText = new Date().toLocaleDateString('ar-SA');
 
-// مصفوفة لتخزين الأصناف
 let items = [];
+let images = [];
 
-// إضافة صنف جديد
+/* إضافة صنف */
 function addItem() {
     const itemName = inItem.value.trim();
     const unit = inUnit.value;
@@ -215,7 +195,6 @@ function addItem() {
 
     items.push({ itemName, unit, qty, price });
 
-    // مسح الحقول بعد الإضافة
     inItem.value = "";
     inQty.value = "";
     inPrice.value = "";
@@ -223,9 +202,42 @@ function addItem() {
     updateQuote();
 }
 
-// تحديث عرض السعر
+/* إضافة صور */
+function addImages() {
+    const files = inImages.files;
+
+    for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            images.push({ src: e.target.result, note: "" });
+            renderImages();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    inImages.value = "";
+}
+
+/* عرض الصور */
+function renderImages() {
+    const container = document.getElementById("outImages");
+    container.innerHTML = "";
+
+    images.forEach((img, index) => {
+        const div = document.createElement("div");
+        div.className = "image-box";
+        div.innerHTML = `
+            <img src="${img.src}">
+            <textarea placeholder="ملاحظة على الصورة"
+                oninput="images[${index}].note=this.value">${img.note}</textarea>
+            <p>${img.note || ""}</p>
+        `;
+        container.appendChild(div);
+    });
+}
+
+/* تحديث العرض */
 function updateQuote() {
-    // بيانات العميل
     outCustName.innerText = inCustName.value || "—";
     outCustAddress.innerText = inCustAddress.value || "—";
     outCustPhone.innerText = inCustPhone.value || "—";
@@ -237,42 +249,41 @@ function updateQuote() {
     let totalSub = 0;
 
     if (items.length === 0) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td id="outItem">—</td>
-            <td id="outUnit">—</td>
-            <td id="outQty">0</td>
-            <td id="outPrice">0.00</td>
-            <td id="outSub">0.00</td>
+        tbody.innerHTML = `
+            <tr>
+                <td>—</td>
+                <td>—</td>
+                <td>0</td>
+                <td>0.00</td>
+                <td>0.00</td>
+            </tr>
         `;
-        tbody.appendChild(tr);
     } else {
         items.forEach(i => {
             const sub = i.qty * i.price;
             totalSub += sub;
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td>${i.itemName}</td>
-                <td>${i.unit}</td>
-                <td>${i.qty}</td>
-                <td>${i.price.toFixed(2)}</td>
-                <td>${sub.toFixed(2)}</td>
+            tbody.innerHTML += `
+                <tr>
+                    <td>${i.itemName}</td>
+                    <td>${i.unit}</td>
+                    <td>${i.qty}</td>
+                    <td>${i.price.toFixed(2)}</td>
+                    <td>${sub.toFixed(2)}</td>
+                </tr>
             `;
-            tbody.appendChild(tr);
         });
     }
 
     const tax = totalSub * 0.15;
-
     resSub.innerText = totalSub.toFixed(2);
     resTax.innerText = tax.toFixed(2);
     resTotal.innerText = (totalSub + tax).toFixed(2);
 
-    // تحديث الملاحظات
     outNotes.innerText = inNotes.value || "—";
+    renderImages();
 }
 
-// تنزيل PDF
+/* PDF */
 function exportPDF() {
     html2pdf().set({
         filename: 'عرض_سعر_' + qNumber.innerText + '.pdf',

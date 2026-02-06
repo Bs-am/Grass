@@ -254,3 +254,52 @@ window.onload = () => {
     renderClients();
     renderSuppliers();
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+window.addEventListener("load", () => {
+    const data = localStorage.getItem("fromQuotation");
+    if (!data) return;
+
+    const quote = JSON.parse(data);
+
+    // اسم العميل
+    if (quote.custName) {
+        document.getElementById("custNameInput").value = quote.custName;
+        document.getElementById("outCustName").innerText = "الاسم: " + quote.custName;
+    }
+
+    // أول صنف (النظام عندك حالياً صنف واحد)
+    if (quote.items.length > 0) {
+        const item = quote.items[0];
+
+        document.getElementById("itemInput").value = item.itemName;
+        document.getElementById("unitInput").value = item.unit;
+        document.getElementById("priceInput").value = item.price;
+        document.getElementById("qtyInput").value = item.qty;
+
+        document.getElementById("outItem").innerText = item.itemName;
+        document.getElementById("outUnit").innerText = item.unit;
+        document.getElementById("outQty").innerText = item.qty;
+        document.getElementById("outPrice").innerText = item.price.toFixed(2);
+        document.getElementById("outSub").innerText = (item.price * item.qty).toFixed(2);
+    }
+
+    // الإجماليات
+    document.getElementById("resTaxable").innerText = quote.subTotal;
+    document.getElementById("resVat").innerText = quote.tax;
+    document.getElementById("resTotal").innerText = quote.total;
+
+    // تحديث العرض الحي
+    if (typeof updateLive === "function") updateLive();
+});

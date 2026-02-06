@@ -48,12 +48,26 @@
 <div class="controls">
 <h3>تحرير عرض السعر</h3>
 
+<!-- زر تعديل / تحميل العرض محفوظ -->
+<div style="margin-bottom:10px;">
+    <input id="loadQuoteNum" placeholder="رقم العرض للتحميل">
+    <button onclick="loadQuote(loadQuoteNum.value)">✏️ تعديل عرض محفوظ</button>
+</div>
+
+<!-- خيار تعديل الصنف فوق الجدول -->
+<div style="display:flex; gap:10px; margin-bottom:15px;">
+    <select id="editSelector">
+        <option value="">— اختر صنف للتعديل —</option>
+    </select>
+    <button type="button" onclick="editSelectedItem()">✏️ تعديل الصنف</button>
+</div>
+
 <div class="grid">
     <input id="inCustName" placeholder="اسم العميل" oninput="updateQuote()">
     <input id="inCustAddress" placeholder="عنوان العميل" oninput="updateQuote()">
     <input id="inCustPhone" placeholder="هاتف العميل" oninput="updateQuote()">
 
-    <input id="inQuoteNum" type="number" value="1" placeholder="رقم العرض" oninput="updateQuote()">
+    <input id="inQuoteNum" type="number" value="1" placeholder="رقم العرض" readonly>
     <input id="inItem" placeholder="اسم الصنف">
 
     <select id="inUnit">
@@ -68,7 +82,7 @@
     <input id="inPrice" type="number" placeholder="السعر">
 </div>
 
-<button type="button" onclick="addItem()">➕ إضافة صنف</button>
+<button type="button" onclick="addOrUpdateItem()">➕ إضافة / تحديث صنف</button>
 
 <textarea id="inNotes" placeholder="أدخل الملاحظات هنا" oninput="updateQuote()"></textarea>
 
@@ -78,7 +92,9 @@
     <input type="file" id="inImages" accept="image/*" multiple onchange="addImages()">
 </div>
 
+<button type="button" onclick="saveQuote()">💾 حفظ العرض</button>
 <button type="button" class="btn-print" onclick="exportPDF()">📄 تنزيل PDF</button>
+<button type="button" onclick="sendToInvoice()">➡️ تحويل إلى فاتورة</button>
 </div>
 
 <!-- عرض السعر -->
@@ -106,7 +122,7 @@
         <strong>:من</strong>
         <p>مؤسسة غراس العربية للمقاولات</p>
         <p>المدينة المنورة - حي وادي مذينب</p>
-        <p>هاتف 0564012587</p>
+        <p>هاتف 0555321132</p>
     </div>
     <div class="info-box">
         <strong>:إلى</strong>
@@ -176,13 +192,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <script>
-qDate.innerText = new Date().toLocaleDateString('ar-SA');
-
 let items = [];
 let images = [];
+let editIndex = -1; // لتحديد الصنف المراد تعديله
 
-/* إضافة صنف */
-function addItem() {
+// بيانات ثابتة للعرض
+const fixedQuoteData = {
+    custName: "",
+    custAddress: "",
+    custPhone: "",
+};
+
+// إضافة / تحديث صنف
+function addOrUpdateItem() {
     const itemName = inItem.value.trim();
     const unit = inUnit.value;
     const qty = +inQty.value || 0;
@@ -193,7 +215,13 @@ function addItem() {
         return;
     }
 
-    items.push({ itemName, unit, qty, price });
+    if (editIndex >= 0) {
+        // تحديث الصنف
+        items[editIndex] = { itemName, unit, qty, price };
+        editIndex = -1;
+    } else {
+        items.push({ itemName, unit, qty, price });
+    }
 
     inItem.value = "";
     inQty.value = "";
@@ -202,10 +230,41 @@ function addItem() {
     updateQuote();
 }
 
+// تعديل صنف
+function editItem(index) {
+    const item = items[index];
+    inItem.value = item.itemName;
+    inUnit.value = item.unit;
+    inQty.value = item.qty;
+    inPrice.value = item.price;
+    editIndex = index;
+}
+
+// تعديل الصنف المختار من القائمة
+function editSelectedItem() {
+    const sel = document.getElementById("editSelector");
+    const index = sel.value;
+
+    if (index === "") {
+        alert("اختر صنف أولاً");
+        return;
+    }
+
+    editItem(parseInt(index));
+}
+
+// تحديث قائمة اختيار الأصناف
+function updateEditSelector() {
+    const sel = document.getElementById("editSelector");
+    sel.innerHTML = `<option value="">— اختر صنف للتعديل —</option>`;
+    items.forEach((item, index) => {
+        sel.innerHTML += `<option value="${index}">${item.itemName}</option>`;
+    });
+}
+
 /* إضافة صور */
 function addImages() {
     const files = inImages.files;
-
     for (let file of files) {
         const reader = new FileReader();
         reader.onload = e => {
@@ -214,7 +273,6 @@ function addImages() {
         };
         reader.readAsDataURL(file);
     }
-
     inImages.value = "";
 }
 
@@ -222,7 +280,6 @@ function addImages() {
 function renderImages() {
     const container = document.getElementById("outImages");
     container.innerHTML = "";
-
     images.forEach((img, index) => {
         const div = document.createElement("div");
         div.className = "image-box";
@@ -259,7 +316,7 @@ function updateQuote() {
             </tr>
         `;
     } else {
-        items.forEach(i => {
+        items.forEach((i, idx) => {
             const sub = i.qty * i.price;
             totalSub += sub;
             tbody.innerHTML += `
@@ -281,9 +338,59 @@ function updateQuote() {
 
     outNotes.innerText = inNotes.value || "—";
     renderImages();
+    updateEditSelector();
 }
 
-/* PDF */
+// حفظ وتحميل العروض
+function saveQuote() {
+    const quoteNum = inQuoteNum.value;
+    const quoteData = {
+        custName: inCustName.value,
+        custAddress: inCustAddress.value,
+        custPhone: inCustPhone.value,
+        items: items,
+        images: images,
+        notes: inNotes.value,
+        date: qDate.innerText
+    };
+    localStorage.setItem("quote_" + quoteNum, JSON.stringify(quoteData));
+    alert("تم حفظ العرض رقم " + quoteNum);
+}
+
+function loadQuote(num) {
+    const data = localStorage.getItem("quote_" + num);
+    if (!data) {
+        alert("رقم العرض غير موجود");
+        return;
+    }
+    const quote = JSON.parse(data);
+    inCustName.value = quote.custName;
+    inCustAddress.value = quote.custAddress;
+    inCustPhone.value = quote.custPhone;
+    items = quote.items || [];
+    images = quote.images || [];
+    inNotes.value = quote.notes || "";
+    inQuoteNum.value = num;
+    qNumber.innerText = num;
+
+    const now = new Date();
+    const hijriDate = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+    const gregDate = now.toLocaleDateString('ar-SA', {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+
+    qDate.innerHTML = `${hijriDate} هـ<br>${gregDate} م`;
+
+    updateQuote();
+}
+
+/* تنزيل PDF */
 function exportPDF() {
     html2pdf().set({
         filename: 'عرض_سعر_' + qNumber.innerText + '.pdf',
@@ -292,6 +399,65 @@ function exportPDF() {
         jsPDF: { format: 'a4', orientation: 'portrait' }
     }).from(document.querySelector('.quote-paper')).save();
 }
+
+// عند تحميل الصفحة
+window.onload = () => {
+    inCustName.value = fixedQuoteData.custName;
+    inCustAddress.value = fixedQuoteData.custAddress;
+    inCustPhone.value = fixedQuoteData.custPhone;
+
+    let lastNum = parseInt(localStorage.getItem("lastQuoteNum")) || 0;
+    let newNum = lastNum + 1;
+    inQuoteNum.value = newNum;
+    qNumber.innerText = newNum;
+    localStorage.setItem("lastQuoteNum", newNum);
+
+    const now = new Date();
+
+    // التاريخ الهجري
+    const hijriDate = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+
+    // التاريخ الميلادي
+    const gregDate = now.toLocaleDateString('ar-SA', {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+
+    qDate.innerHTML = `${hijriDate} <br>${gregDate} م`;
+
+    items = [];
+    images = [];
+    inNotes.value = "";
+
+    renderImages();
+    updateQuote();
+};
+
+function sendToInvoice() {
+    if (items.length === 0) {
+        alert("لا يوجد أصناف لتحويلها إلى فاتورة");
+        return;
+    }
+
+    const invoiceData = {
+        custName: inCustName.value,
+        items: items,
+        subTotal: resSub.innerText,
+        tax: resTax.innerText,
+        total: resTotal.innerText
+    };
+
+    localStorage.setItem("fromQuotation", JSON.stringify(invoiceData));
+
+    // الانتقال لصفحة الفاتورة
+    window.location.href = "invoice.html";
+}
+
 </script>
 
 </body>
